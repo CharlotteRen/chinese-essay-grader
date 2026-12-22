@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { ImagePlus, ScanText, Feather, Save, FileText } from "lucide-react";
+import { useState } from "react";
+import { ScanText, Feather, Save, FileText } from "lucide-react";
 import { type Essay } from "./data";
+import { Gallery } from "./Gallery";
 import { scan } from "./api";
 
 export function Editor({
@@ -19,13 +20,10 @@ export function Editor({
   run: (label: string, fn: () => Promise<void>) => void;
 }) {
   const [visual, setVisual] = useState(false);
-  const [page, setPage] = useState(0);
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    const src = doc.pages[page] ? URL.createObjectURL(doc.pages[page]) : "";
-    setUrl(src);
-    return () => URL.revokeObjectURL(src);
-  }, [doc.pages, page]);
+  // 图片变化时保留已编辑的正文，清除与旧页序绑定的识别标注。
+  function changePages(pages: Blob[]) {
+    change({ ...doc, pages, ocr: undefined });
+  }
   function upload(files: File[]) {
     if (!files.length) return;
     run("正在读取", async () => {
@@ -41,8 +39,7 @@ export function Editor({
       }
       if (files.some((f) => !/[.](jpe?g|png|webp|bmp)$/i.test(f.name)))
         throw Error("请选择图片或单个 TXT 文件");
-      setPage(0);
-      change({ ...doc, pages: files, ocr: undefined });
+      changePages([...doc.pages, ...files]);
     });
   }
   function recognize() {
@@ -81,46 +78,31 @@ export function Editor({
             />
           </label>
         </div>
-        <label
-          className="drop"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (!busy) upload(Array.from(e.dataTransfer.files));
-          }}
-        >
-          <ImagePlus size={28} />
-          <span>
-            <b>{doc.pages.length ? "重新选择图片" : "点击上传"}</b>{" "}
-            或拖入作文文件
-            <small>
-              JPG、PNG、WEBP、BMP 或单篇 TXT · 多页图片请按阅读顺序选择
-            </small>
-          </span>
-          <input
-            className="hidden"
-            type="file"
-            multiple
-            accept=".jpg,.jpeg,.png,.webp,.bmp,.txt"
-            onChange={(e) => {
-              upload(Array.from(e.target.files || []));
-              e.target.value = "";
-            }}
+        <div className="split entry-grid">
+          <Gallery
+            pages={doc.pages}
+            change={changePages}
+            upload={upload}
+            busy={busy}
           />
-        </label>
+          <div className="transcript">
+            <div className="row">
+              <strong>
+                <FileText />
+                作文正文
+              </strong>
+              <small>{doc.text.replace(/\s/g, "").length} 字</small>
+            </div>
+            <textarea
+              className="paper"
+              placeholder="在这里粘贴或输入作文，每个自然段单独一行……"
+              value={doc.text}
+              onChange={(e) => change({ ...doc, text: e.target.value })}
+            />
+          </div>
+        </div>
         {doc.pages.length > 0 && (
           <div className="tools">
-            <select
-              aria-label="图片页码"
-              value={page}
-              onChange={(e) => setPage(+e.target.value)}
-            >
-              {doc.pages.map((p, i) => (
-                <option key={i} value={i}>
-                  第 {i + 1} 页 · {(p as File).name}
-                </option>
-              ))}
-            </select>
             <label>
               <input
                 type="checkbox"
@@ -133,6 +115,11 @@ export function Editor({
               <ScanText />
               识别正文
             </button>
+            <small>
+              {doc.text && !doc.ocr
+                ? "当前正文已保留，如需同步图片请重新识别。"
+                : "按缩略图顺序识别，拖动可调整页序。"}
+            </small>
           </div>
         )}
         {doc.ocr?.uncertain?.map((x, i) => (
@@ -140,26 +127,6 @@ export function Editor({
             请核对第 {x.p} 段「{x.fragment}」
           </p>
         ))}
-        <div className="row">
-          <strong>
-            <FileText />
-            作文正文
-          </strong>
-          <small>{doc.text.replace(/\s/g, "").length} 字</small>
-        </div>
-        <div className={url ? "split" : ""}>
-          {url && (
-            <div className="preview">
-              <img src={url} alt="作文原图" />
-            </div>
-          )}
-          <textarea
-            className="paper"
-            placeholder="在这里粘贴或输入作文，每个自然段单独一行……"
-            value={doc.text}
-            onChange={(e) => change({ ...doc, text: e.target.value })}
-          />
-        </div>
         <div className="row foot">
           <small>批改时将正文与命题发送至千问，记录保存在当前浏览器。</small>
           <button

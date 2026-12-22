@@ -215,13 +215,6 @@ textarea {
   background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px)
     content-box;
 }
-.preview {
-  overflow: auto;
-  max-height: 450px;
-}
-img {
-  width: 100%;
-}
 .foot {
   margin-top: 18px;
 }
