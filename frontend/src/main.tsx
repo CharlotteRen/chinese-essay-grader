@@ -20,6 +20,7 @@ import {
   type Review,
 } from "./data";
 import { request, review } from "./api";
+import { ReviewProgress } from "./ReviewProgress";
 import { Editor } from "./Editor";
 import { clearQuote, highlightQuote } from "./quote";
 import { StageDetails, Report, type Rubric } from "./Report";
@@ -94,7 +95,7 @@ function App() {
     });
   }
   function grade() {
-    run("准备批改", async () => {
+    run("01_paragraphs", async () => {
       await persist(doc);
       if (!ready)
         throw Error("请在项目 .env 中设置 DASHSCOPE_API_KEY 并重启工作台");
@@ -117,7 +118,7 @@ function App() {
       }
       try {
         await review(doc, async (event) => {
-          if (event.stage) setBusy(stages[event.stage]);
+          if (event.stage) setBusy(event.stage);
           if (event.stage && event.result)
             await checkpoint({
               steps: { ...record.steps, [event.stage]: event.result },
@@ -137,7 +138,9 @@ function App() {
     });
   }
   const history = screen === "批改记录";
-  const current = doc.reviews[index];
+  // 批改期间隐藏旧报告和本轮尚未完成的快照。
+  const grading = Object.hasOwn(stages, busy);
+  const current = grading ? undefined : doc.reviews[index];
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => clearQuote, [doc.id, doc.text, current?.time, screen]);
   function locate(paragraph: number, quote: string) {
@@ -171,7 +174,7 @@ function App() {
         </nav>
       </header>
       <main>
-        {(busy || message) && (
+        {!grading && (busy || message) && (
           <div role="status">
             {busy && (
               <LoaderCircle
@@ -215,7 +218,9 @@ function App() {
                   )}
                 </div>
                 <div className="result-content" key={current?.time}>
-                  {current ? (
+                  {grading ? (
+                    <ReviewProgress stage={busy} />
+                  ) : current ? (
                     <Report
                       locate={locate}
                       key={String(!!current.report)}

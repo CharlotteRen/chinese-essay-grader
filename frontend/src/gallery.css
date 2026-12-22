@@ -328,3 +328,28 @@ header:has(+ main .entry-grid) nav {
     max-height: 65vh;
   }
 }
+
+.review-progress ol {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+.review-progress li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px;
+  color: var(--mute);
+}
+.review-progress .completed {
+  color: var(--ink);
+}
+.review-progress .completed svg {
+  color: #138465;
+}
+.review-progress [aria-current="step"] {
+  background: var(--wash);
+  border-radius: 8px;
+  color: var(--blue);
+  font-weight: 600;
+}
