@@ -278,10 +278,6 @@
 }
 
 /* 三栏共用同一高度，评阅项展开时只滚动结果区。 */
-main:has(.entry-grid),
-header:has(+ main .entry-grid) nav {
-  max-width: 1580px;
-}
 .results {
   display: flex;
   flex-direction: column;

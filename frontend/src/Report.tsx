@@ -139,16 +139,13 @@ export function ReportActions({
 export function StageDetails({ review: r }: { review: Review }) {
   return (
     <details>
-      <summary>阶段输出与模型配置</summary>
+      <summary>阶段输出</summary>
       {Object.entries(r.steps).map(([name, value]) => (
         <details key={name}>
           <summary>{stages[name]}</summary>
           <pre>{JSON.stringify(value, null, 2)}</pre>
         </details>
       ))}
-      <pre>
-        {JSON.stringify({ tokens: r.tokens, prompts: r.prompts }, null, 2)}
-      </pre>
     </details>
   );
 }

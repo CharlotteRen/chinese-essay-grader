@@ -18,9 +18,13 @@ header {
   background: white;
   border-bottom: 1px solid var(--line);
 }
+/* 切换页面时预留纵向滚动条空间，保持导航与内容边缘对齐。 */
+html {
+  scrollbar-gutter: stable;
+}
 main,
 nav {
-  max-width: 1150px;
+  max-width: 1580px;
   margin: auto;
   padding: 0 32px;
 }
