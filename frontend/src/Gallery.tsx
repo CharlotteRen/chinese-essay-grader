@@ -100,67 +100,69 @@ export function Gallery({ pages, upload, change, busy }: Props) {
             <img src={urls[index]} alt={`作文第 ${index + 1} 页`} />
             <Maximize2 />
           </button>
-          <div className="strip">
-            {pages.map((_, i) => (
-              <div
-                key={i}
-                className={"thumbnail" + (target === i ? " destination" : "")}
-                onDragOver={(e) => {
-                  if (
-                    e.dataTransfer.types.includes("application/x-essay-page")
-                  ) {
-                    e.preventDefault();
-                    hover(i);
-                  }
-                }}
-                onDragLeave={() => hover(-1)}
-                onDrop={(e) => {
-                  const from = e.dataTransfer.getData(
-                    "application/x-essay-page",
-                  );
-                  if (from === "") return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  hover(-1);
-                  move(Number(from), i);
-                }}
-              >
-                <button
-                  className="tile"
-                  aria-label={`查看第 ${i + 1} 页`}
-                  aria-pressed={index === i}
-                  onClick={() => select(pages[i])}
-                  draggable={!busy && count > 1}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData(
-                      "application/x-essay-page",
-                      String(i),
-                    );
-                    e.dataTransfer.effectAllowed = "move";
-                  }}
-                  onDragEnd={() => hover(-1)}
-                  onKeyDown={(e) => {
+          <div className="page-tray">
+            <div className="strip" role="group" aria-label="作文缩略图">
+              {pages.map((_, i) => (
+                <div
+                  key={i}
+                  className={"thumbnail" + (target === i ? " destination" : "")}
+                  onDragOver={(e) => {
                     if (
-                      e.altKey &&
-                      ["ArrowLeft", "ArrowRight"].includes(e.key)
+                      e.dataTransfer.types.includes("application/x-essay-page")
                     ) {
                       e.preventDefault();
-                      move(i, i + (e.key === "ArrowLeft" ? -1 : 1));
+                      hover(i);
                     }
                   }}
+                  onDragLeave={() => hover(-1)}
+                  onDrop={(e) => {
+                    const from = e.dataTransfer.getData(
+                      "application/x-essay-page",
+                    );
+                    if (from === "") return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hover(-1);
+                    move(Number(from), i);
+                  }}
                 >
-                  <img draggable={false} src={urls[i]} alt="" />
-                  <span>{i + 1}</span>
-                </button>
-                <button
-                  className="remove"
-                  aria-label={`删除第 ${i + 1} 页`}
-                  onClick={() => remove(i)}
-                >
-                  <X />
-                </button>
-              </div>
-            ))}
+                  <button
+                    className="tile"
+                    aria-label={`查看第 ${i + 1} 页`}
+                    aria-pressed={index === i}
+                    onClick={() => select(pages[i])}
+                    draggable={!busy && count > 1}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(
+                        "application/x-essay-page",
+                        String(i),
+                      );
+                      e.dataTransfer.effectAllowed = "move";
+                    }}
+                    onDragEnd={() => hover(-1)}
+                    onKeyDown={(e) => {
+                      if (
+                        e.altKey &&
+                        ["ArrowLeft", "ArrowRight"].includes(e.key)
+                      ) {
+                        e.preventDefault();
+                        move(i, i + (e.key === "ArrowLeft" ? -1 : 1));
+                      }
+                    }}
+                  >
+                    <img draggable={false} src={urls[i]} alt="" />
+                    <span>{i + 1}</span>
+                  </button>
+                  <button
+                    className="remove"
+                    aria-label={`删除第 ${i + 1} 页`}
+                    onClick={() => remove(i)}
+                  >
+                    <X />
+                  </button>
+                </div>
+              ))}
+            </div>
             {picker}
           </div>
           <dialog

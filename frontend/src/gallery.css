@@ -51,14 +51,28 @@
   border-radius: 8px;
   box-shadow: 0 2px 8px #21345122;
 }
+.page-tray {
+  display: flex;
+  gap: 4px;
+  margin-left: -4px;
+  align-items: flex-start;
+}
 .strip {
   display: flex;
-  flex-wrap: wrap;
+  /* 随页数自然增长，空间不足时仅缩略图区域收缩。 */
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 12px;
-  padding: 2px 0;
+  /* 顶部留给删除按钮，底部始终预留滚动条高度。 */
+  height: 110px;
+  padding: 8px 8px 4px 4px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #9aacc7 var(--wash);
 }
 .thumbnail,
 .append {
+  flex-shrink: 0;
   width: 68px;
   height: 82px;
   position: relative;
@@ -107,6 +121,7 @@
 }
 .append {
   display: flex;
+  margin-top: 8px;
   align-items: center;
   border: 1px dashed #9eb9f8;
   color: var(--blue);
