@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+runs/
+.env*
+private/
+*.onnx
+data/full/
+*.jpg
+*.png
+.DS_Store
