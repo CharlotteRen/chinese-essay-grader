@@ -1,13 +1,15 @@
 .entry-grid {
   margin-top: 24px;
   --sheet-height: clamp(340px, 45vh, 540px);
+  --tray-height: 110px;
+  --gallery-gap: 12px;
 }
 .gallery,
 .transcript {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gallery-gap);
 }
 .transcript .paper {
   margin: 0;
@@ -23,6 +25,10 @@
   justify-content: center;
   gap: 9px;
   text-align: center;
+}
+/* 上传前由投放区占满原图、缩略图和两者间距的总高度。 */
+.gallery .drop {
+  height: calc(var(--sheet-height) + var(--tray-height) + var(--gallery-gap));
 }
 .gallery .drop svg {
   margin-bottom: 6px;
@@ -64,7 +70,7 @@
   min-width: 0;
   gap: 12px;
   /* 顶部留给删除按钮，底部始终预留滚动条高度。 */
-  height: 110px;
+  height: var(--tray-height);
   padding: 8px 8px 4px 4px;
   overflow: auto hidden;
   scrollbar-width: thin;
@@ -214,9 +220,6 @@
 @media (max-width: 720px) {
   .entry-grid {
     --sheet-height: 300px;
-  }
-  .gallery .drop {
-    height: 180px;
   }
   .lightbox img {
     width: 100vw;
