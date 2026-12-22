@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
+  ClipboardCheck,
   Feather,
   History,
   LoaderCircle,
@@ -201,7 +202,10 @@ function App() {
             >
               <div className="results">
                 <div className="row">
-                  <strong>评阅结果</strong>
+                  <strong>
+                    <ClipboardCheck aria-hidden="true" />
+                    评阅结果
+                  </strong>
                   {current && (
                     <select
                       aria-label="评阅版本"
