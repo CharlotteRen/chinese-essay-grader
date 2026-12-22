@@ -1,12 +1,35 @@
 import json
 import unittest
 from pipeline import ROOT, run, rubric
-from evaluate import metrics, dataset
+from evaluate import metrics
+from unittest.mock import patch
+from pipeline import LAYERS
+
+
+def setUpModule():
+    global source
+    ids = [f"{prefix}{i:02}" for prefix,n in (("C",6),("S",12),("E",12),("Cv",4)) for i in range(1,n+1)]
+    source = patch("pipeline.rows",return_value=[
+        dict(hifts_id=k,definition=k,hifts_core=str(int(i<20))) for i,k in enumerate(ids)])
+    source.start()
+
+
+def tearDownModule():
+    source.stop()
+
+
+def fake_responses():
+    return dict(
+        diagnose=dict(theme="T",map=[dict(p=1,role="R",link="L")],
+                      evidence={key:dict(p=1,quote="A",impact="I",action="B") for key in LAYERS}),
+        score=dict(traits=dict.fromkeys(rubric(),7),overall=8,p=1,quote="A",reason="R",feedback="F"),
+        review=dict(specific=True,valid=True,helpful=True,approved=True,issues=[]))
+
 
 class TestScoring(unittest.TestCase):
     def setUp(self):
-        self.doc = json.loads((ROOT/"examples/essay.json").read_text())
-        self.answers = json.loads((ROOT/"examples/replay.json").read_text())
+        self.doc = dict(text="A书包")
+        self.answers = fake_responses()
         self.call = lambda stage,system,data:self.answers[stage]
 
     def test_replay(self):
@@ -51,10 +74,10 @@ class RawOcrTest(unittest.TestCase):
         import tempfile
         from unittest.mock import patch
         from pathlib import Path
-        doc = json.loads((ROOT/"examples/essay.json").read_text())
+        doc = dict(text="A书包")
         doc["text"] = doc["text"].replace("书包","书苞")
         doc["lines"] = [{"review":True}]
-        responses = json.loads((ROOT/"examples/replay.json").read_text())
+        responses = fake_responses()
         with tempfile.TemporaryDirectory() as tmp:
             src, dst = Path(tmp)/"in.json", Path(tmp)/"out.json"
             src.write_text(json.dumps(doc))

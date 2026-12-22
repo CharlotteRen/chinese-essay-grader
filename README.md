@@ -4,14 +4,14 @@
 
 ## 快速开始
 
-在 Python 3.9 环境中运行。离线单元测试无需 API 密钥。示例仅用于演示输入格式。
+在 Python 3.9 环境中运行。离线单元测试无需 API 密钥。在线测试前请准备自己的 essay.txt。
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest
-python argument.py examples/essay.json
+python argument.py essay.txt
 ```
 
 最后一条命令会向千问北京接口发送作文，可能产生费用。使用环境变量 DASHSCOPE_API_KEY 或按提示隐藏输入密钥。请只处理获得授权且去除身份信息的材料。
@@ -22,16 +22,16 @@ python argument.py examples/essay.json
 
 ```sh
 python argument.py essay.txt --topic "讨论重复与创造的关系"
-python essay.py page.jpg examples/test1-layout.json --out runs/demo
+python essay.py page.jpg layout.json --out runs/demo
 ```
 
-图片命令需要根据自己的页面修改布局配置。regions 为每个正文栏的左、上、右、下像素坐标，按阅读顺序排列。paragraph_starts 为各段起始行号，从 0 开始。程序把正文裁片发给视觉模型，保留 OCR、视觉转写、校对记录和评分结果。只在 OCR 置信度低且视觉候选获得字符概率支持时自动替换，其余分歧保留待查。阈值尚未校准。
+图片命令需要按自己的页面创建 layout.json。例如单栏两段可用 `{"regions":[[0,0,800,1000]],"paragraph_starts":[0,5]}`。regions 为每个正文栏的左、上、右、下像素坐标，按阅读顺序排列。paragraph_starts 为各段起始行号，从 0 开始。程序把正文裁片发给视觉模型，保留 OCR、视觉转写、校对记录和评分结果。只在 OCR 置信度低且视觉候选获得字符概率支持时自动替换，其余分歧保留待查。阈值尚未校准。
 
 ## 研究与复现
 
 结构分析参考 [GRAFE](https://aclanthology.org/2026.emnlp-main.1055/)，分层反馈参考 [HiFTS](https://aclanthology.org/2026.findings-emnlp.863/)。本仓库为提示词实现，未训练模型。小学对照流程通过 grade.py 使用 10 分制，不能与高中结果直接换算。
 
-data/trait_map.csv 来自 [Yang 等人的 HiFTS / CFMS-34](https://github.com/Atiyahsama/HiFTS/tree/main/CFMS-34)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 原样保留。若运行 evaluate.py 和 score.py，请按作者许可将 full 下的 train.csv、dev.csv、test.csv 放在 data/full/。仓库不含真实作文和试卷。
+运行小学流程前请先将 CFMS-34/trait_map.csv 保存到 data/trait_map.csv，来源为 [Yang 等人的 HiFTS / CFMS-34](https://github.com/Atiyahsama/HiFTS/tree/main/CFMS-34)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。若运行 evaluate.py 和 score.py，请按作者许可将 full 下的 train.csv、dev.csv、test.csv 放在 data/full/。仓库不含真实作文和试卷。
 
 ## 参与贡献
 
