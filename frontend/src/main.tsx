@@ -166,14 +166,9 @@ function App() {
         {(busy || message) && <div role="status">{busy || message}</div>}
         {screen === "工作台" && (
           <>
-            {(doc.text || doc.title || doc.pages.length > 0) && (
-              <button disabled={!!busy} onClick={() => open(fresh())}>
-                <Plus />
-                新作文
-              </button>
-            )}
             <Editor
               key={doc.id}
+              onNew={() => open(fresh())}
               {...{ doc, save, grade, run }}
               busy={!!busy}
               change={(d) => {

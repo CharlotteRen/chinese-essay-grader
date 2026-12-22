@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ScanText, Feather, Save, FileText } from "lucide-react";
+import { ScanText, Feather, Save, FileText, Plus } from "lucide-react";
 import { type Essay } from "./data";
 import { Gallery } from "./Gallery";
 import { scan } from "./api";
 
 export function Editor({
   doc,
+  onNew,
   change,
   save,
   grade,
@@ -13,6 +14,7 @@ export function Editor({
   run,
 }: {
   doc: Essay;
+  onNew: () => void;
   change: (doc: Essay) => void;
   save: () => void;
   grade: () => void;
@@ -52,8 +54,14 @@ export function Editor({
   }
   return (
     <fieldset disabled={busy}>
-      <div className="row">
+      <div className="row editor-heading">
         <h1>作文批改</h1>
+        {(doc.text || doc.title || doc.pages.length > 0) && (
+          <button onClick={onNew}>
+            <Plus />
+            新作文
+          </button>
+        )}
         <button onClick={save}>
           <Save />
           保存草稿

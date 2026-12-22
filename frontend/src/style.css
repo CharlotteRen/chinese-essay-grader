@@ -69,6 +69,10 @@ main {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+/* 新作文按钮向左展开，保持保存按钮和表单位置不变。 */
+.editor-heading h1 {
+  margin-right: auto;
+}
 .tools {
   flex-wrap: wrap;
   margin: 16px 0;
@@ -274,6 +278,15 @@ pre {
   overflow: auto;
 }
 @media (max-width: 720px) {
+  .editor-heading h1 {
+    font-size: 20px;
+  }
+  .editor-heading button {
+    padding-inline: 8px;
+  }
+  .editor-heading svg {
+    display: none;
+  }
   main,
   nav {
     padding-inline: 12px;
