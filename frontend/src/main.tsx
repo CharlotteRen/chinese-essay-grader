@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   Feather,
   History,
+  LoaderCircle,
   NotebookPen,
   Settings,
   Plus,
@@ -162,7 +163,18 @@ function App() {
         </nav>
       </header>
       <main>
-        {(busy || message) && <div role="status">{busy || message}</div>}
+        {(busy || message) && (
+          <div role="status">
+            {busy && (
+              <LoaderCircle
+                className="status-loader"
+                size={17}
+                aria-hidden="true"
+              />
+            )}
+            {busy || message}
+          </div>
+        )}
         {screen === "工作台" && (
           <>
             <Editor

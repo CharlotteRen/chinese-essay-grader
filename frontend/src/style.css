@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 :root {
+  --nav-height: 76px;
   --ink: #213451;
   --blue: #275ce0;
   --line: #dce4ef;
@@ -35,7 +36,7 @@ button,
   gap: 10px;
 }
 nav {
-  height: 76px;
+  height: var(--nav-height);
   gap: 18px;
 }
 nav strong {
@@ -242,7 +243,39 @@ details {
   overflow-wrap: anywhere;
   padding: 16px 0;
 }
-[role="status"],
+/* 状态提示悬浮在导航栏下方，不挤占表单空间，也不拦截点击。 */
+[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  top: calc(var(--nav-height) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  overflow-wrap: anywhere;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #fff2d5;
+  box-shadow: 0 4px 16px #21345120;
+  pointer-events: none;
+}
+.status-loader {
+  flex-shrink: 0;
+}
+/* 只旋转图标，保留气泡的居中定位，并尊重系统减弱动态效果设置。 */
+@media (prefers-reduced-motion: no-preference) {
+  .status-loader {
+    animation: status-spin 0.85s linear infinite;
+  }
+}
+@keyframes status-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .warn {
   background: #fff2d5;
   padding: 12px 20px;
