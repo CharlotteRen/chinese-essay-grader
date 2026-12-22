@@ -98,14 +98,13 @@ export function Editor({
             className="scan-actions"
             style={{ visibility: doc.pages.length ? "visible" : "hidden" }}
           >
-            <label className="visual-switch">
-              视觉校对
+            <label className="visual-check">
               <input
                 type="checkbox"
-                role="switch"
                 checked={visual}
                 onChange={(e) => setVisual(e.target.checked)}
               />
+              视觉校对
             </label>
             <button onClick={recognize}>
               <ScanText />
