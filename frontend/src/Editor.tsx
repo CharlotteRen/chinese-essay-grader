@@ -93,6 +93,23 @@ export function Editor({
             upload={upload}
             busy={busy}
           />
+          {doc.pages.length > 0 && (
+            <div className="scan-actions">
+              <label className="visual-switch">
+                视觉校对
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={visual}
+                  onChange={(e) => setVisual(e.target.checked)}
+                />
+              </label>
+              <button onClick={recognize}>
+                <ScanText />
+                识别正文
+              </button>
+            </div>
+          )}
           <div className="transcript">
             <div className="row">
               <strong>
@@ -108,35 +125,6 @@ export function Editor({
               onChange={(e) => change({ ...doc, text: e.target.value })}
             />
           </div>
-        </div>
-        {doc.pages.length > 0 && (
-          <div className="tools">
-            <label>
-              <input
-                type="checkbox"
-                checked={visual}
-                onChange={(e) => setVisual(e.target.checked)}
-              />{" "}
-              视觉校对（发送图片至千问）
-            </label>
-            <button onClick={recognize}>
-              <ScanText />
-              识别正文
-            </button>
-            <small>
-              {doc.text && !doc.ocr
-                ? "当前正文已保留，如需同步图片请重新识别。"
-                : "按缩略图顺序识别，拖动可调整页序。"}
-            </small>
-          </div>
-        )}
-        {doc.ocr?.uncertain?.map((x, i) => (
-          <p key={i}>
-            请核对第 {x.p} 段「{x.fragment}」
-          </p>
-        ))}
-        <div className="row foot">
-          <small>批改时将正文与命题发送至千问，记录保存在当前浏览器。</small>
           <button
             className="primary"
             disabled={!doc.text.trim()}
@@ -146,6 +134,14 @@ export function Editor({
             开始批改
           </button>
         </div>
+        {doc.pages.length > 0 && doc.text && !doc.ocr && (
+          <small>当前正文已保留，如需同步图片请重新识别。</small>
+        )}
+        {doc.ocr?.uncertain?.map((x, i) => (
+          <p key={i}>
+            请核对第 {x.p} 段「{x.fragment}」
+          </p>
+        ))}
       </section>
     </fieldset>
   );

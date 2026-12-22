@@ -221,9 +221,6 @@ textarea {
   /* 横线随正文内容滚动，保持与每行文字对齐。 */
   background-attachment: local;
 }
-.foot {
-  margin-top: 18px;
-}
 .list {
   padding: 0 20px;
   margin-top: 10px;

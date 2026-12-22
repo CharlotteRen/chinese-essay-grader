@@ -8,7 +8,6 @@ import {
   Settings,
   Plus,
   Trash2,
-  ArrowRight,
 } from "lucide-react";
 import {
   backup,
@@ -212,35 +211,23 @@ function App() {
             )}
           </>
         )}
-        {screen !== "设置" ? (
+        {history && (
           <fieldset disabled={!!busy}>
             <div className="row">
-              {history ? <h1>批改记录</h1> : <h2>最近作文</h2>}
-              {history ? (
-                <button onClick={() => open(fresh())}>
-                  <Plus />
-                  新作文
-                </button>
-              ) : (
-                <button className="link" onClick={() => go("批改记录")}>
-                  全部记录 <ArrowRight />
-                </button>
-              )}
+              <h1>批改记录</h1>
+              <button onClick={() => open(fresh())}>
+                <Plus />
+                新作文
+              </button>
             </div>
-            {history && (
-              <input
-                placeholder="搜索标题、命题或正文"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            )}
+            <input
+              placeholder="搜索标题、命题或正文"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
             <section className="list">
               {rows
-                .filter(
-                  (d) =>
-                    !history || (d.title + d.topic + d.text).includes(query),
-                )
-                .slice(0, history ? undefined : 3)
+                .filter((d) => (d.title + d.topic + d.text).includes(query))
                 .map((d) => (
                   <div className="row" key={d.id}>
                     <button className="entry" onClick={() => open(d)}>
@@ -274,7 +261,8 @@ function App() {
                 ))}
             </section>
           </fieldset>
-        ) : (
+        )}
+        {screen === "设置" && (
           <fieldset disabled={!!busy}>
             <h1>设置</h1>
             <section>

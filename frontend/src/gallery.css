@@ -231,3 +231,65 @@
     right: 4px;
   }
 }
+
+/* 录入区两列共用操作行，窄屏按图片、识别、正文、批改的顺序排列。 */
+.entry-grid > .primary,
+.scan-actions {
+  justify-self: end;
+  align-self: center;
+}
+@media (min-width: 721px) {
+  .entry-grid .transcript {
+    grid-area: 1 / 2;
+  }
+  .scan-actions {
+    grid-area: 2 / 1;
+  }
+  .entry-grid > .primary {
+    grid-area: 2 / 2;
+  }
+}
+.scan-actions,
+.visual-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scan-actions button {
+  padding-block: 10px;
+}
+.visual-switch {
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.visual-switch input {
+  appearance: none;
+  cursor: pointer;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 20px;
+  background: #8996ab;
+}
+.visual-switch input::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+.visual-switch input:checked {
+  background: var(--blue);
+}
+.visual-switch input:checked::before {
+  transform: translateX(16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visual-switch input::before {
+    transition: transform 150ms ease;
+  }
+}
