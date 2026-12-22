@@ -214,6 +214,8 @@ textarea {
   padding: 12px 20px;
   background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px)
     content-box;
+  /* 横线随正文内容滚动，保持与每行文字对齐。 */
+  background-attachment: local;
 }
 .foot {
   margin-top: 18px;
