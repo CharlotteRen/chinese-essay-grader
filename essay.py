@@ -27,14 +27,18 @@ def layout(lines,config):
 def tentative(raw,visual):
     # Only substitute when visual reading agrees with a competing OCR candidate.
     chars=[]
+    alternate=[]
     for line in raw['lines']:
         cs=line['chars']
+        other=line.get('alternate') or ''
+        alternate.extend(other if len(other)==len(line['text']) else [None]*len(line['text']))
         chars.extend(cs if ''.join(c['char'] for c in cs)==line['text'] else [None]*len(line['text']))
     choices={}
     for e in reconcile(raw,visual,{})['changes']:
         if len(e['ocr'])==len(e['vl'])==1 and e['vl'].isalpha() and e['ocr'].isalpha():
             c=chars[e['start']]
-            if c and c['p']<.85 and e['vl'] in [x[0] for x in c['top5'] if x[1]>=.1]:
+            if alternate[e['start']]==e['vl'] or (c and c['p']<.85 and
+                e['vl'] in [x[0] for x in c['top5'] if x[1]>=.1]):
                 choices[str(e['start'])]='vl'
     return choices
 

@@ -26,6 +26,7 @@ class Qwen:
         try:
             response = self.client.responses.create(
                 model="qwen3.8-flash",instructions=system,
+                **({"max_output_tokens":6000} if stage.startswith("04_marks") else {}),
                 input=json.dumps(data, ensure_ascii=False),
                 extra_body={"enable_thinking":self.thinking})
         except APIError as error:
