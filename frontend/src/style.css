@@ -158,13 +158,14 @@ section {
   box-shadow: 0 4px 14px #21345104;
   min-width: 0;
 }
-.fields,
-.split {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
-  gap: 20px;
+.fields textarea {
+  min-height: 0;
+  resize: none;
+  overflow-y: auto;
 }
 .split {
+  display: grid;
+  gap: 20px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 label,
@@ -212,6 +213,10 @@ textarea {
   outline: 2px solid var(--blue);
 }
 .paper {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 9px;
   font:
     18px/36px SimSun,
     serif;
@@ -219,8 +224,40 @@ textarea {
   padding: 12px 20px;
   background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px)
     content-box;
-  /* 横线随正文内容滚动，保持与每行文字对齐。 */
+}
+.paper:focus-within {
+  outline: 2px solid var(--blue);
+}
+.paper input:not([type="checkbox"]),
+.paper .essay-body {
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.paper input:not([type="checkbox"]) {
+  text-align: center;
+  font-weight: bold;
+}
+.paper .essay-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* 仅首行和显式换行后的段首缩进，自动折行仍顶格。 */
+  text-indent: 2em each-line;
+  background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px);
+
   background-attachment: local;
+}
+.essay-body:empty::before {
+  content: attr(data-placeholder);
+  color: #8290a5;
+  pointer-events: none;
 }
 .list {
   padding: 0 20px;
@@ -338,8 +375,7 @@ pre {
   section {
     padding: 16px;
   }
-  .split,
-  .fields {
+  .split {
     grid-template-columns: 100%;
   }
   .entry {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ScanText, Feather, Save, FileText, Plus } from "lucide-react";
 import { type Essay } from "./data";
 import { Gallery } from "./Gallery";
@@ -21,6 +21,12 @@ export function Editor({
   busy: boolean;
   run: (label: string, fn: () => Promise<void>) => void;
 }) {
+  const body = useRef<HTMLDivElement>(null);
+  // 只在载入外部文本时重写内容，避免打断输入法或重置光标。
+  useLayoutEffect(() => {
+    const node = body.current;
+    if (node && node.innerText !== doc.text) node.textContent = doc.text;
+  }, [doc.text]);
   const [visual, setVisual] = useState(false);
   // 图片变化时保留已编辑的正文，清除与旧页序绑定的识别标注。
   function changePages(pages: Blob[]) {
@@ -33,6 +39,7 @@ export function Editor({
         if (!doc.text || confirm("用文本文件替换当前正文？"))
           change({
             ...doc,
+            title: "",
             text: await files[0].text(),
             pages: [],
             ocr: undefined,
@@ -49,7 +56,7 @@ export function Editor({
     run("正在识别图片", async () => {
       const ocr = await scan(doc.pages, visual);
       if (!ocr.text) throw Error("未识别到正文，请检查图片");
-      change({ ...doc, ocr, text: ocr.text, title: doc.title || ocr.title });
+      change({ ...doc, ocr, text: ocr.text, title: ocr.title || "" });
     });
   }
   return (
@@ -70,16 +77,9 @@ export function Editor({
       <section>
         <div className="fields">
           <label>
-            作文标题
-            <input
-              placeholder="输入标题（选填）"
-              value={doc.title}
-              onChange={(e) => change({ ...doc, title: e.target.value })}
-            />
-          </label>
-          <label>
             命题与写作要求
-            <input
+            <textarea
+              rows={2}
               placeholder="输入命题材料或写作要求（选填）"
               value={doc.topic}
               onChange={(e) => change({ ...doc, topic: e.target.value })}
@@ -119,12 +119,28 @@ export function Editor({
               </strong>
               <small>{doc.text.replace(/\s/g, "").length} 字</small>
             </div>
-            <textarea
-              className="paper"
-              placeholder="在这里粘贴或输入作文，每个自然段单独一行……"
-              value={doc.text}
-              onChange={(e) => change({ ...doc, text: e.target.value })}
-            />
+            {/* 标题和正文共用纸面，分开编辑，避免标题被重复送入正文评分。 */}
+            <div className="paper">
+              {(doc.title || doc.ocr?.title) && (
+                <input
+                  aria-label="作文标题"
+                  value={doc.title}
+                  onChange={(e) => change({ ...doc, title: e.target.value })}
+                />
+              )}
+              <div
+                ref={body}
+                role="textbox"
+                aria-multiline="true"
+                aria-label="作文正文"
+                className="essay-body"
+                contentEditable={busy ? false : "plaintext-only"}
+                data-placeholder="在这里粘贴或输入作文，每个自然段单独一行……"
+                onInput={(e) =>
+                  change({ ...doc, text: e.currentTarget.innerText })
+                }
+              />
+            </div>
           </div>
           <button
             className="primary"

@@ -12,6 +12,8 @@
   gap: var(--gallery-gap);
 }
 .transcript .paper {
+  /* 由图片栏和最小高度决定纸面尺寸，长文只在正文内部滚动。 */
+  contain: size;
   margin: 0;
   min-height: var(--sheet-height);
   flex: 1;
