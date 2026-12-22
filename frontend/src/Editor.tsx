@@ -101,20 +101,18 @@ export function Editor({
             upload={upload}
             busy={busy}
           />
-          {/* 窄屏下识别操作独占一行，未上传时保留其高度。 */}
-          <div
-            className="scan-actions"
-            style={{ visibility: doc.pages.length ? "visible" : "hidden" }}
-          >
-            <label className="visual-check">
-              <input
-                type="checkbox"
-                checked={visual}
-                onChange={(e) => setVisual(e.target.checked)}
-              />
-              视觉校对
-            </label>
-            <button onClick={recognize}>
+          <div className="scan-actions">
+            {doc.pages.length > 0 && (
+              <label className="visual-check">
+                <input
+                  type="checkbox"
+                  checked={visual}
+                  onChange={(e) => setVisual(e.target.checked)}
+                />
+                视觉校对
+              </label>
+            )}
+            <button onClick={recognize} disabled={!doc.pages.length}>
               <ScanText />
               识别正文
             </button>

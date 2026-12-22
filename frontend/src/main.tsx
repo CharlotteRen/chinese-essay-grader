@@ -23,7 +23,7 @@ import { request, review } from "./api";
 import { ReviewProgress } from "./ReviewProgress";
 import { Editor } from "./Editor";
 import { clearQuote, highlightQuote } from "./quote";
-import { StageDetails, Report, type Rubric } from "./Report";
+import { StageDetails, Report, ReportActions, type Rubric } from "./Report";
 import "./style.css";
 
 const defaults = { model: "qwen3.8-flash", prompts: {} };
@@ -217,33 +217,36 @@ function App() {
                     </select>
                   )}
                 </div>
-                <div className="result-content" key={current?.time}>
-                  {grading ? (
+                {grading ? (
+                  <div className="result-content">
                     <ReviewProgress stage={busy} />
-                  ) : current ? (
-                    <Report
-                      locate={locate}
-                      key={String(!!current.report)}
-                      review={current}
-                      rubric={rubric}
-                      update={(r) =>
-                        run("保存中", async () => {
-                          await persist({
-                            ...doc,
-                            reviews: doc.reviews.map((x) =>
-                              x === current ? r : x,
-                            ),
-                          });
-                          say("已保存复评");
-                        })
-                      }
-                    />
-                  ) : (
+                  </div>
+                ) : current ? (
+                  <Report
+                    locate={locate}
+                    key={current.time}
+                    review={current}
+                    rubric={rubric}
+                    update={(r) =>
+                      run("保存中", async () => {
+                        await persist({
+                          ...doc,
+                          reviews: doc.reviews.map((x) =>
+                            x === current ? r : x,
+                          ),
+                        });
+                        say("已保存复评");
+                      })
+                    }
+                  />
+                ) : (
+                  <div className="result-content">
                     <small className="empty-result">
                       开始批改后，这里将显示评分和评阅意见。
                     </small>
-                  )}
-                </div>
+                  </div>
+                )}
+                {!current && <ReportActions />}
               </div>
             </Editor>
             {current && <StageDetails review={current} />}

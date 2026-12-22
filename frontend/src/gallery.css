@@ -293,6 +293,44 @@ header:has(+ main .entry-grid) nav {
   max-width: 68%;
   padding: 2px 6px;
 }
+.ai-score {
+  gap: 4px;
+}
+.ai-score span {
+  color: var(--blue);
+  font-size: 20px;
+}
+/* 评语填满剩余空间，详情展开后保留两行输入高度。 */
+.result-content:has(#teacher-review) {
+  display: flex;
+  flex-direction: column;
+}
+.result-content > * {
+  flex-shrink: 0;
+}
+#teacher-review {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  margin-top: 12px;
+  padding: 0;
+}
+#teacher-review textarea {
+  flex: 1 0 auto;
+  min-height: 0;
+  overflow-y: auto;
+  resize: none;
+}
+.report-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.report-actions button {
+  padding-block: 10px;
+}
 .result-content {
   flex: 1;
   min-height: 0;
