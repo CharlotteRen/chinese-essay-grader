@@ -1,4 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+  useLayoutEffect,
+  type RefObject,
+  type ReactNode,
+  useState,
+} from "react";
 import { ScanText, Feather, Save, FileText, Plus } from "lucide-react";
 import { type Essay } from "./data";
 import { Gallery } from "./Gallery";
@@ -6,6 +11,8 @@ import { scan } from "./api";
 
 export function Editor({
   doc,
+  body,
+  children,
   onNew,
   change,
   save,
@@ -14,6 +21,8 @@ export function Editor({
   run,
 }: {
   doc: Essay;
+  body: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
   onNew: () => void;
   change: (doc: Essay) => void;
   save: () => void;
@@ -21,12 +30,11 @@ export function Editor({
   busy: boolean;
   run: (label: string, fn: () => Promise<void>) => void;
 }) {
-  const body = useRef<HTMLDivElement>(null);
   // 只在载入外部文本时重写内容，避免打断输入法或重置光标。
   useLayoutEffect(() => {
     const node = body.current;
     if (node && node.innerText !== doc.text) node.textContent = doc.text;
-  }, [doc.text]);
+  }, [doc.text, body]);
   const [visual, setVisual] = useState(false);
   // 图片变化时保留已编辑的正文，清除与旧页序绑定的识别标注。
   function changePages(pages: Blob[]) {
@@ -150,6 +158,7 @@ export function Editor({
             <Feather />
             开始批改
           </button>
+          {children}
         </div>
         {doc.pages.length > 0 && doc.text && !doc.ocr && (
           <small>当前正文已保留，如需同步图片请重新识别。</small>

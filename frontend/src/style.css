@@ -313,15 +313,6 @@ details {
     transform: rotate(1turn);
   }
 }
-.warn {
-  background: #fff2d5;
-  padding: 12px 20px;
-  border-radius: 8px;
-  position: sticky;
-  top: 8px;
-  z-index: 2;
-  margin-bottom: 12px;
-}
 details,
 article,
 form {

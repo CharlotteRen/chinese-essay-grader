@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Feather,
@@ -21,7 +21,8 @@ import {
 } from "./data";
 import { request, review } from "./api";
 import { Editor } from "./Editor";
-import { Report, type Rubric } from "./Report";
+import { clearQuote, highlightQuote } from "./quote";
+import { StageDetails, Report, type Rubric } from "./Report";
 import "./style.css";
 
 const defaults = { model: "qwen3.8-flash", prompts: {} };
@@ -126,7 +127,7 @@ function App() {
               ...event,
               steps: { ...record.steps, "05_audit": event.report.audit },
             });
-            say("批改完成，请查看下方报告");
+            say("批改完成");
           }
         });
       } catch (error) {
@@ -137,6 +138,13 @@ function App() {
   }
   const history = screen === "批改记录";
   const current = doc.reviews[index];
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => clearQuote, [doc.id, doc.text, current?.time, screen]);
+  function locate(paragraph: number, quote: string) {
+    if (body.current && !highlightQuote(body.current, paragraph, quote)) {
+      say("当前正文中无法定位这条引文，请核对评阅版本。");
+    } else say("");
+  }
   return (
     <>
       <header>
@@ -186,41 +194,54 @@ function App() {
                 setDoc(d);
                 edit(true);
               }}
-            />
-            {current && (
-              <fieldset disabled={!!busy}>
+              body={body}
+            >
+              <div className="results">
                 <div className="row">
-                  <h2>评阅报告</h2>
-                  <select
-                    value={index}
-                    onChange={(e) => select(+e.target.value)}
-                  >
-                    {doc.reviews.map((r, i) => (
-                      <option key={i} value={i}>
-                        {new Date(r.time).toLocaleString()} ·{" "}
-                        {r.report ? r.report.total + " 分" : "未完成"}
-                      </option>
-                    ))}
-                  </select>
+                  <strong>评阅结果</strong>
+                  {current && (
+                    <select
+                      aria-label="评阅版本"
+                      value={index}
+                      onChange={(e) => select(+e.target.value)}
+                    >
+                      {doc.reviews.map((r, i) => (
+                        <option key={i} value={i}>
+                          {new Date(r.time).toLocaleString()} ·{" "}
+                          {r.report ? r.report.total + " 分" : "未完成"}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
-                <Report
-                  key={current.time}
-                  review={current}
-                  rubric={rubric}
-                  update={(r) =>
-                    run("保存中", async () => {
-                      await persist({
-                        ...doc,
-                        reviews: doc.reviews.map((x) =>
-                          x === current ? r : x,
-                        ),
-                      });
-                      say("已保存复评");
-                    })
-                  }
-                />
-              </fieldset>
-            )}
+                <div className="result-content" key={current?.time}>
+                  {current ? (
+                    <Report
+                      locate={locate}
+                      key={String(!!current.report)}
+                      review={current}
+                      rubric={rubric}
+                      update={(r) =>
+                        run("保存中", async () => {
+                          await persist({
+                            ...doc,
+                            reviews: doc.reviews.map((x) =>
+                              x === current ? r : x,
+                            ),
+                          });
+                          say("已保存复评");
+                        })
+                      }
+                    />
+                  ) : (
+                    <small className="empty-result">
+                      开始批改后，这里将显示评分和评阅意见。
+                    </small>
+                  )}
+                </div>
+              </div>
+            </Editor>
+            {current && <StageDetails review={current} />}
           </>
         )}
         {history && (
