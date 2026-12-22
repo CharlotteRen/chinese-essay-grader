@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { download, stages, type Review } from "./data";
+const MarkdownReport = lazy(() => import("./MarkdownReport"));
 export type Rubric = Record<string, Record<string, string>>;
 export function Report({
   review: r,
@@ -15,6 +16,7 @@ export function Report({
   const report = r.report;
   const [score, setScore] = useState(r.score);
   const [note, setNote] = useState(r.note || "");
+  const [expanded, setExpanded] = useState(false);
   const marks = report?.results["04_marks"];
   return (
     <>
@@ -52,9 +54,15 @@ export function Report({
                 })}
               </details>
             ))}
-            <details>
+            <details
+              onToggle={(event) => setExpanded(event.currentTarget.open)}
+            >
               <summary>完整报告与复核意见</summary>
-              <pre>{r.markdown}</pre>
+              {expanded && (
+                <Suspense fallback={<small>正在加载报告…</small>}>
+                  <MarkdownReport text={r.markdown ?? ""} />
+                </Suspense>
+              )}
             </details>
             <form
               id="teacher-review"

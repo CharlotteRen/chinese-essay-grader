@@ -1,0 +1,56 @@
+.markdown-report {
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 16px;
+}
+.markdown-report h1 {
+  font-size: 19px;
+  margin: 0 0 10px;
+}
+.markdown-report h2 {
+  font-size: 16px;
+  margin: 22px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.markdown-report h3 {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.markdown-report strong {
+  display: inline;
+}
+.markdown-report p {
+  margin: 8px 0;
+  white-space: normal;
+}
+.markdown-report blockquote {
+  margin: 10px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--blue);
+}
+.markdown-report pre {
+  max-height: none;
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+/* 只让宽表格横向滚动，避免撑开整栏。 */
+.report-table {
+  overflow-x: auto;
+}
+.report-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.report-table th,
+.report-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  min-width: 5em;
+}
+.report-table th {
+  background: var(--wash);
+  white-space: nowrap;
+}
