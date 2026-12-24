@@ -1,0 +1,388 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --nav-height: 76px;
+  --ink: #213451;
+  --blue: #275ce0;
+  --line: #dce4ef;
+  --mute: #61718a;
+  --wash: #f3f6fc;
+  color: var(--ink);
+  background: var(--wash);
+  font:
+    15px/1.7 "Microsoft YaHei UI",
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+/* 切换页面时预留纵向滚动条空间，保持导航与内容边缘对齐。 */
+html {
+  scrollbar-gutter: stable;
+}
+main,
+nav {
+  max-width: 1580px;
+  margin: auto;
+  padding: 0 32px;
+}
+nav,
+.row,
+.tools,
+strong,
+button,
+.button,
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: var(--nav-height);
+  gap: 18px;
+}
+nav strong {
+  font:
+    bold 26px SimSun,
+    serif;
+  letter-spacing: 3px;
+  margin-right: 26px;
+}
+nav strong svg {
+  color: white;
+  background: var(--blue);
+  width: 39px;
+  height: 39px;
+  padding: 7px;
+  border-radius: 12px 12px 2px;
+}
+nav small {
+  margin-left: auto;
+}
+small {
+  color: var(--mute);
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+main {
+  padding-block: 24px 72px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+/* 新作文按钮向左展开，保持保存按钮和表单位置不变。 */
+.editor-heading h1 {
+  margin-right: auto;
+}
+.tools {
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+h1 {
+  font-size: 26px;
+  margin: 4px 0 18px;
+}
+h2 {
+  font-size: 19px;
+}
+button,
+.button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 15px;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+.button,
+summary,
+select,
+.drop {
+  cursor: pointer;
+}
+button svg {
+  width: 17px;
+  height: 17px;
+}
+button:hover,
+.button:hover,
+.drop:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+nav button,
+.link,
+.entry {
+  border: 0;
+  background: none;
+}
+.active,
+.quote {
+  background: #ecf2ff;
+  color: var(--blue);
+}
+.link,
+.drop b,
+summary {
+  color: var(--blue);
+}
+.primary,
+.primary:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  padding: 10px 24px;
+}
+section {
+  background: white;
+  padding: 26px 30px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px #21345104;
+  min-width: 0;
+}
+.fields textarea {
+  min-height: 0;
+  resize: none;
+  overflow-y: auto;
+}
+.split {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+label,
+strong {
+  font-weight: 600;
+}
+input:not([type="checkbox"]),
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  font-weight: 400;
+}
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+::placeholder {
+  color: #8290a5;
+}
+.drop {
+  position: relative;
+  justify-content: center;
+  gap: 18px;
+  border: 1px dashed #9eb9f8;
+  background: #f6f9ff;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 22px 0;
+  font-weight: 400;
+}
+.drop svg {
+  color: var(--blue);
+}
+.hidden {
+  position: absolute;
+  width: 1px !important;
+  height: 1px;
+  opacity: 0;
+  padding: 0;
+}
+:focus-visible,
+.drop:focus-within,
+.button:focus-within {
+  outline: 2px solid var(--blue);
+}
+.paper {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font:
+    18px/36px SimSun,
+    serif;
+  min-height: 300px;
+  padding: 12px 20px;
+  background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px)
+    content-box;
+}
+.paper:focus-within {
+  outline: 2px solid var(--blue);
+}
+.paper input:not([type="checkbox"]),
+.paper .essay-body {
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.paper input:not([type="checkbox"]) {
+  text-align: center;
+  font-weight: bold;
+}
+.paper .essay-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* 仅首行和显式换行后的段首缩进，自动折行仍顶格。 */
+  text-indent: 2em each-line;
+  background: repeating-linear-gradient(white 0 35px, #e5ebf5 35px 36px);
+
+  background-attachment: local;
+}
+.essay-body:empty::before {
+  content: attr(data-placeholder);
+  color: #8290a5;
+  pointer-events: none;
+}
+.list {
+  padding: 0 20px;
+  margin-top: 10px;
+}
+.list:empty:after {
+  content: "暂无记录，保存草稿或完成批改后可在这里查看。";
+  display: block;
+  text-align: center;
+  color: var(--mute);
+  padding: 28px;
+}
+.list .row + .row,
+details {
+  border-top: 1px solid var(--line);
+}
+.entry {
+  flex: 1;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 16px 0;
+}
+/* 状态提示悬浮在导航栏下方，不挤占表单空间，也不拦截点击。 */
+[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  top: calc(var(--nav-height) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  overflow-wrap: anywhere;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #fff2d5;
+  box-shadow: 0 4px 16px #21345120;
+  pointer-events: none;
+}
+.status-loader {
+  flex-shrink: 0;
+}
+/* 只旋转图标，保留气泡的居中定位，并尊重系统减弱动态效果设置。 */
+@media (prefers-reduced-motion: no-preference) {
+  .status-loader {
+    animation: status-spin 0.85s linear infinite;
+  }
+}
+@keyframes status-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+details,
+article,
+form {
+  padding: 12px 0;
+}
+.quote {
+  margin: 8px 0;
+  text-align: left;
+}
+pre,
+p,
+article {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+pre {
+  background: var(--wash);
+  padding: 12px;
+  max-height: 420px;
+  overflow: auto;
+}
+@media (max-width: 720px) {
+  .editor-heading h1 {
+    font-size: 20px;
+  }
+  .editor-heading button {
+    padding-inline: 8px;
+  }
+  .editor-heading svg {
+    display: none;
+  }
+  main,
+  nav {
+    padding-inline: 12px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav strong {
+    font-size: 18px;
+    margin: 0;
+  }
+  nav small,
+  nav button svg {
+    display: none;
+  }
+  nav button {
+    padding: 7px;
+  }
+  section {
+    padding: 16px;
+  }
+  .split {
+    grid-template-columns: 100%;
+  }
+  .entry {
+    display: block;
+  }
+  .drop {
+    padding: 12px;
+  }
+  .paper {
+    padding: 8px;
+  }
+  .tools {
+    gap: 5px;
+  }
+}
